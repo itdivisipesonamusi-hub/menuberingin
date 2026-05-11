@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menu Beringin</title>
+
+<style>
+:root{
+  --bg: #fffdf2;        /* kuning sangat muda background */
+  --card: #ffffff;
+  --accent: #F4B400;    /* kuning tua beringin */
+  --muted: #766b00;     /* coklat-kuning untuk teks */
+}
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Inter,system-ui;
+  background:var(--bg);
+}
+
+/* TOPBAR MODERN */
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:10;
+  background:rgba(255,255,255,0.85);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid #eee;
+  padding:12px 16px;
+}
+
+/* FLEX CONTAINER */
+.topbar-content{
+  max-width:1100px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  gap:12px;
+}
+
+/* LOGO */
+.logo{
+  width:48px;
+  height:48px;
+  border-radius:12px;
+  object-fit:cover;
+  box-shadow:0 4px 10px rgba(0,0,0,0.1);
+}
+
+/* TEXT */
+.header-text{
+  display:flex;
+  flex-direction:column;
+}
+
+.header-title{
+  font-size:1rem;
+  font-weight:600;
+  margin:0;
+}
+
+.header-sub{
+  font-size:0.8rem;
+  color:var(--muted);
+  margin-top:2px;
+}
+
+/* CONTENT */
+.content{
+  max-width:1100px;
+  margin:auto;
+  padding:12px;
+}
+
+.select-wrapper {
+  position: relative;
+  margin-bottom: 15px;
+}
+
+.select-wrapper select {
+  width: 100%;
+  padding: 12px 40px 12px 14px;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  background: #fff;
+  font-size: 0.95rem;
+  appearance: none;
+  -webkit-appearance: none;
+  outline: none;
+  transition: all 0.2s ease;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.04);
+}
+
+.select-wrapper select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(244,180,0,0.25);
+}
+
+/* Icon panah */
+.select-wrapper::after {
+  content: "▾";
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 14px;
+  color: var(--muted);
+  pointer-events: none;
+}
+
+/* MENU GRID */
+.menu-container{
+  display:grid;
+  gap:14px;
+}
+
+/* CARD */
+.menu-card{
+  background:var(--card);
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 6px 18px rgba(0,0,0,0.05);
+}
+
+/* IMAGE */
+.menu-card img{
+  width:100%;
+  display:block;
+  transition:0.3s;
+  cursor:pointer;
+}
+
+/* HOVER */
+.menu-card img:hover{
+  transform:scale(1.05);
+  box-shadow:0 6px 18px rgba(0,0,0,0.25);
+}
+
+/* CLICK */
+.menu-card img:active{
+  transform:scale(0.97);
+}
+
+/* CAPTION */
+.menu-caption{
+  padding:10px;
+  font-size:0.9rem;
+  color:var(--muted);
+}
+
+/* ANIMATION */
+.fade-in{
+  animation:fadeIn 0.5s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* RESPONSIVE */
+@media(min-width:720px){
+  .menu-container{
+    grid-template-columns:repeat(2,1fr);
+  }
+}
+/* WHATSAPP FLOAT BUTTON */
+.wa-fab{
+  position:fixed;
+  bottom:20px;
+  right:16px;
+  background:#25D366;
+  color:#fff;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:10px 14px;
+  border-radius:999px;
+  text-decoration:none;
+  font-size:0.9rem;
+  font-weight:600;
+  box-shadow:0 8px 20px rgba(0,0,0,0.2);
+  z-index:100;
+  transition:0.3s;
+}
+
+.wa-fab img{
+  width:22px;
+  height:22px;
+}
+
+/* efek hover / tap */
+.wa-fab:active{
+  transform:scale(0.95);
+}
+
+/* animasi muncul */
+.wa-fab{
+  animation:fadeUp 0.6s ease;
+}
+
+@keyframes fadeUp{
+  from{
+    opacity:0;
+    transform:translateY(20px);
+  }
+  to{
+    opacity:1;
+    transform:translateY(0);
+  }
+}
+.branch-tabs {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.branch-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.tab {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid #eee;
+  background: #fff;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: 0.25s;
+  white-space: nowrap;
+}
+
+.tab:hover {
+  border-color: var(--accent);
+}
+
+/* aktif */
+.tab.active {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+  box-shadow: 0 4px 10px rgba(244,180,0,0.3);
+}
+</style>
+
+</head>
+
+<body>
+
+<header class="topbar">
+  <div class="topbar-content">
+    
+    <img src="logo.png" class="logo" onerror="this.style.display='none'">
+
+   <div class="header-text">
+
+  <!-- 🔥 TARUH DI SINI -->
+  <span id="greetingText" style="
+  font-size:0.95rem;
+  font-weight:600;
+  color:#F4B400;
+"></span>
+
+  <h1 class="header-title">Pempek Beringin</h1>
+  <span class="header-sub">Yuk Makan Pempek</span>
+
+</div>
+
+  </div>
+</header>
+
+<div class="content">
+
+<div class="branch-tabs" id="branchTabs"></div>
+
+<div id="menuContainer" class="menu-container"></div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+<script>
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBWWBcsm_9gaDEzHzXI3y-CUy1FaPFoCO4",
+  authDomain: "menumamamusi.firebaseapp.com",
+  databaseURL: "https://menumamamusi-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "menumamamusi",
+  storageBucket: "menumamamusi.appspot.com",
+  messagingSenderId: "773311411899",
+  appId: "1:773311411899:web:44e5c97acbdba4303f9b9e"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const db = firebase.database();
+
+let waNumbers = {};
+
+function loadOutlets() {
+  const tabContainer = document.getElementById("branchTabs");
+  tabContainer.innerHTML = "Loading...";
+
+  db.ref("outlets/beringin").once("value", snapshot => {
+
+    tabContainer.innerHTML = "";
+
+    if (!snapshot.exists()) {
+      tabContainer.innerHTML = "<p>Tidak ada outlet</p>";
+      return;
+    }
+
+    let firstBranch = null;
+
+    snapshot.forEach(child => {
+
+  const outlet = child.val();
+  const outletId = child.key;
+
+  if (!firstBranch) firstBranch = outletId;
+
+  const btn = document.createElement("button");
+  btn.className = "tab";
+
+  btn.innerText = outlet.name || "Outlet";
+
+  btn.setAttribute("data-branch", outletId);
+
+  btn.addEventListener("click", () => {
+
+    document.querySelectorAll(".tab")
+      .forEach(t => t.classList.remove("active"));
+
+    btn.classList.add("active");
+
+    loadMenu(outletId);
+    updateWhatsApp(outletId);
+
+  });
+
+  tabContainer.appendChild(btn);
+
+});
+
+    // AUTO LOAD OUTLET PERTAMA
+    if (firstBranch) {
+      document.querySelector(`button[data-branch="${firstBranch}"]`).classList.add("active");
+      loadMenu(firstBranch);
+      updateWhatsApp(firstBranch);
+    }
+
+  });
+}
+
+// AMBIL DATA
+function getMenus() {
+  return JSON.parse(localStorage.getItem("menus")) || {
+    pusat: [],
+    cabang1: [],
+    cabang2: []
+  };
+}
+
+// LOAD MENU
+function loadMenu(branch) {
+  const container = document.getElementById("menuContainer");
+  container.innerHTML = "Loading...";
+
+  db.ref("menus/beringin/" + branch).on("value", snapshot => {
+
+    container.innerHTML = "";
+
+    if (!snapshot.exists()) {
+      container.innerHTML = "<p style='text-align:center;color:#666'>Menu belum tersedia</p>";
+      return;
+    }
+
+    let data = snapshot.val();
+    let arr = Object.entries(data).map(([key, val]) => ({
+      key,
+      ...val
+    }));
+
+    arr.sort((a, b) => a.order - b.order);
+
+    arr.forEach(item => {
+      const src = item.url.replace("/upload/", "/upload/w_600,q_auto:good,f_auto/");
+
+      const card = document.createElement("div");
+      card.className = "menu-card fade-in";
+
+      const img = document.createElement("img");
+      img.src = src;
+      img.loading = "lazy";
+
+      const caption = document.createElement("div");
+      caption.className = "menu-caption";
+      caption.innerText = item.nama || "Menu";
+
+      card.appendChild(img);
+      card.appendChild(caption);
+
+      container.appendChild(card);
+    });
+  });
+}
+
+// EVENT PILIH CABANG
+const tabs = document.querySelectorAll(".tab");
+
+tabs.forEach(tab => {
+  tab.addEventListener("click", () => {
+
+    // hapus active semua
+    tabs.forEach(t => t.classList.remove("active"));
+
+    // set active
+    tab.classList.add("active");
+
+    const branch = tab.getAttribute("data-branch");
+
+    loadMenu(branch);
+    updateWhatsApp(branch);
+  });
+});
+
+// RIPPLE EFFECT
+function addRipple(e) {
+  const img = e.currentTarget;
+
+  const circle = document.createElement("span");
+  circle.classList.add("ripple");
+
+  const rect = img.getBoundingClientRect();
+
+  circle.style.left = (e.clientX - rect.left) + "px";
+  circle.style.top = (e.clientY - rect.top) + "px";
+
+  img.appendChild(circle);
+
+  setTimeout(() => {
+    circle.remove();
+  }, 600);
+}
+
+// --- LOAD DATA OUTLET & NOMOR WA DARI FIREBASE ---
+loadOutlets();
+loadWANumbers();
+
+// --- LOAD MENU DEFAULT ---
+
+
+function loadWANumbers() {
+  db.ref("outlets/beringin").on("value", snap => {
+    waNumbers = {};
+    snap.forEach(child => {
+      const o = child.val();
+      waNumbers[child.key] = o.wa;
+    });
+  });
+}
+
+function updateWhatsApp(branch) {
+
+  const btn = document.getElementById("waButton");
+
+  let number = waNumbers[branch];
+
+  if (!number) {
+    console.log("Nomor WA tidak ditemukan untuk:", branch);
+    return;
+  }
+
+  // bersihkan karakter
+  number = number.replace(/\D/g, "");
+
+  // ubah 08 -> 628
+  if (number.startsWith("0")) {
+    number = "62" + number.substring(1);
+  }
+
+  const text = encodeURIComponent(
+    "Halo, saya mau pesan Pempek Mama Musi"
+  );
+
+  btn.href = `https://wa.me/${number}?text=${text}`;
+}
+
+// SATU EVENT SAJA
+
+
+// LOAD AWAL
+updateWhatsApp("pusat");
+
+function updateGreeting() {
+  const hour = new Date().getHours();
+  let greeting = "";
+
+  if (hour >= 5 && hour < 11) {
+    greeting = "Selamat pagi";
+  } else if (hour < 15) {
+    greeting = "Selamat siang";
+  } else if (hour < 18) {
+    greeting = "Selamat sore";
+  } else {
+    greeting = "Selamat malam";
+  }
+
+  document.getElementById("greetingText").innerText =
+    `${greeting} 👋`;
+}
+window.onload = function() {
+  updateGreeting();
+};
+
+document.addEventListener("click", function() {
+  const music = document.getElementById("bgMusic");
+  music.muted = false;
+  music.volume = 0.3;
+  music.play(); // 🔥 INI YANG KURANG
+}, { once: true });
+
+</script>
+
+<a id="waButton" class="wa-fab" href="#" target="_blank">
+  <img src="https://cdn-icons-png.flaticon.com/512/733/733585.png" alt="WA">
+  <span>Pesan Sekarang</span>
+</a>
+
+<audio id="bgMusic" autoplay loop muted>
+  <source src="lagu.mp3" type="audio/mpeg">
+</audio>
+
+</body>
+</html>

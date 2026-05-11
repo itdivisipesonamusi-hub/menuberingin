@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Menu</title>
+
+<style>
+body {
+  font-family:'Segoe UI';
+  padding:0;
+  background:#f5f5f5;
+}
+
+.container {
+  max-width:100%;
+  margin:0;
+  padding:20px;
+  background:#fff;
+  padding:20px;
+  border-radius:10px;
+}
+
+select, input, button {
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:8px;
+}
+
+button {
+   background:#FFC107;
+  color:white;
+  border:none;
+  cursor:pointer;
+}
+
+.menu-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 15px;
+}
+
+.item {
+  background: #fff;
+  border-radius: 10px;
+  padding: 8px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+}
+
+.item img {
+  width: 100%;
+  border-radius: 8px;
+}
+
+.action-btn {
+  width:48%;
+  display:inline-block;
+  margin-top:5px;
+}
+button {
+  font-size: 0.9rem;
+}
+.container {
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+}
+/* LAYOUT FLEX */
+.container {
+  display: flex;
+  gap: 20px;
+}
+
+/* SIDEBAR (KIRI) */
+.sidebar {
+  width: 280px;
+  background: #fafafa;
+  padding: 15px;
+  border-radius: 12px;
+  box-shadow: inset 0 0 10px rgba(0,0,0,0.05);
+}
+
+/* CONTENT (KANAN) */
+.content {
+  flex: 1;
+}
+
+/* RESPONSIVE HP */
+@media(max-width:768px){
+  .container {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    width: 100%;
+  }
+}
+.content {
+  border-left:1px solid #eee;
+  padding-left:20px;
+}
+.logout-btn {
+  position: right;
+  top: 0px;
+  right: 20px;
+  background: #FFB300;
+  color: #fff;
+  border: none;
+  padding: 10px 14px;
+  border-radius: 10px;
+  cursor: pointer;
+  z-index: 999;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* efek hover */
+.logout-btn:hover {
+  background: #FFA000;
+}
+.number-badge {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: #FFC107;
+  color: white;
+  font-size: 0.75rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  font-weight: bold;
+}
+
+/* supaya posisi relatif */
+.item {
+  position: relative;
+}
+
+select,
+input,
+button{
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:8px;
+  box-sizing:border-box;
+}
+
+.watermark{
+  width:100%;
+  text-align:center;
+  padding:15px;
+  margin-top:20px;
+  font-size:13px;
+  color:#999;
+  border-top:1px solid #eee;
+  background:#fafafa;
+}
+
+.watermark b{
+  color:#FFC107;
+}
+</style>
+
+</head>
+
+<body>
+<button class="logout-btn" onclick="logout()">Logout</button>
+<div class="container">
+
+  <!-- LEFT PANEL -->
+  <div class="sidebar">
+    <h2>Admin Menu</h2>
+   <select id="branch" onchange="loadList(); loadWA();">
+</select>
+
+<h3>Kelola Outlet</h3>
+
+<!-- FORM TAMBAH OUTLET -->
+<div id="newOutletBox" style="display:none; margin-bottom:15px;">
+  <input type="text" id="newOutletName" placeholder="Nama outlet baru">
+  <input type="text" id="newOutletWA" placeholder="Nomor WhatsApp outlet">
+  <button onclick="saveNewOutlet()" style="background:#4CAF50;">Simpan Outlet Baru</button>
+</div>
+
+<button onclick="showNewOutletForm()" style="background:#009688;">+ Tambah Outlet</button>
+
+<!-- EDIT WA OUTLET -->
+<!-- BUTTON EDIT / TAMBAH WA -->
+<button id="waButton" onclick="toggleWAForm()" style="background:#2196F3;">
+  Tambah WA
+</button>
+
+<!-- FORM EDIT WA -->
+<div id="waFormBox" style="display:none; margin-top:10px;">
+
+  <input type="text"
+         id="oldWA"
+         placeholder="Nomor WA Lama"
+         readonly
+         style="background:#f1f1f1;">
+
+  <input type="text"
+         id="newWA"
+         placeholder="Masukkan nomor WA baru">
+
+  <button onclick="saveWA()" style="background:#4CAF50;">
+    Simpan WA
+  </button>
+
+</div>
+
+<button onclick="deleteOutlet()" style="background:#f44336;">
+  Hapus Outlet
+</button>
+
+<hr>
+<h3>Uploud Menu</h3>
+
+    <input type="file" id="imageInput" multiple>
+
+    <button onclick="upload()">Upload Menu</button>
+
+    <button onclick="saveOrder()" style="background:green">
+      Simpan Urutan
+    </button>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="content">
+    <h3>Preview Menu</h3>
+    <div id="menuList" class="menu-list"></div>
+  </div>
+
+</div>
+
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-storage-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script>
+
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBWWBcsm_9gaDEzHzXI3y-CUy1FaPFoCO4",
+  authDomain: "menumamamusi.firebaseapp.com",
+  databaseURL: "https://menumamamusi-default-rtdb.asia-southeast1.firebasedatabase.app/",
+  projectId: "menumamamusi",
+  storageBucket: "menumamamusi.appspot.com",
+  messagingSenderId: "773311411899",
+  appId: "1:773311411899:web:44e5c97acbdba4303f9b9e"
+};
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+
+auth.onAuthStateChanged(user => {
+  if (!user) {
+    window.location.href = "login.html";
+  }
+});
+
+const db = firebase.database();
+const storage = firebase.storage();
+
+// === OUTLET MANAGEMENT ===
+
+// Tampilkan form tambah outlet
+function showNewOutletForm() {
+  document.getElementById("newOutletBox").style.display = "block";
+}
+
+// Load semua outlet ke dropdown
+function loadOutlets() {
+  const branchSelect = document.getElementById("branch");
+  branchSelect.innerHTML = "";
+
+  db.ref("outlets/beringin").on("value", snapshot => {
+    if (snapshot.exists()) {
+      snapshot.forEach(child => {
+        const opt = document.createElement("option");
+        opt.value = child.key;
+        opt.textContent = child.val().name;
+        branchSelect.appendChild(opt);
+      });
+    }
+
+    loadList();
+    loadWA();
+  });
+}
+
+// Simpan outlet baru
+function saveNewOutlet() {
+  const name = document.getElementById("newOutletName").value.trim();
+  const wa = document.getElementById("newOutletWA").value.trim();
+
+  if (!name) {
+    alert("Nama outlet tidak boleh kosong!");
+    return;
+  }
+
+  const key = db.ref("outlets/beringin").push().key;
+
+  db.ref("outlets/beringin/" + key).set({
+    name: name,
+    wa: wa || ""
+  });
+
+  alert("Outlet berhasil dibuat!");
+
+  // reset form
+  document.getElementById("newOutletName").value = "";
+  document.getElementById("newOutletWA").value = "";
+  document.getElementById("newOutletBox").style.display = "none";
+
+  loadOutlets();
+}
+
+// Load nomor WA untuk outlet yang dipilih
+function loadWA() {
+
+  const branch = document.getElementById("branch").value;
+
+  db.ref("outlets/beringin/" + branch + "/wa")
+    .once("value", snapshot => {
+
+      const wa = snapshot.val() || "";
+
+      // isi wa lama
+      document.getElementById("oldWA").value =
+        wa || "Belum ada nomor WA";
+
+      // kosongkan input baru
+      document.getElementById("newWA").value = "";
+
+      // ubah nama tombol
+      const waButton = document.getElementById("waButton");
+
+      if (wa) {
+        waButton.innerText = "Edit Nomor WA";
+      } else {
+        waButton.innerText = "Tambah WA";
+      }
+    });
+}
+
+// Update WA outlet
+function saveWA() {
+
+  const branch = document.getElementById("branch").value;
+
+  const wa =
+    document.getElementById("newWA").value.trim();
+
+  if (!wa) {
+    alert("Masukkan nomor WA baru!");
+    return;
+  }
+
+  db.ref("outlets/beringin/" + branch).update({
+    wa: wa
+  });
+
+  alert("Nomor WhatsApp berhasil disimpan!");
+
+  // reload tampilan
+  loadWA();
+
+  // tutup form
+  document.getElementById("waFormBox").style.display = "none";
+}
+
+function deleteOutlet() {
+
+  const branchSelect = document.getElementById("branch");
+  const branch = branchSelect.value;
+
+  // ambil nama outlet yang tampil
+  const outletName =
+    branchSelect.options[branchSelect.selectedIndex].text;
+
+  if (!branch) {
+    alert("Pilih outlet dulu!");
+    return;
+  }
+
+  const confirmDelete = confirm(
+    `Yakin ingin menghapus outlet:\n\n${outletName} ?\n\nSemua menu outlet juga akan ikut terhapus!`
+  );
+
+  if (!confirmDelete) return;
+
+  // hapus data outlet
+  db.ref("outlets/beringin/" + branch).remove();
+
+  // hapus menu outlet
+  db.ref("menus/beringin/" + branch).remove();
+
+  alert("Outlet berhasil dihapus!");
+
+  // reload data outlet
+  loadOutlets();
+
+  // kosongkan preview
+  document.getElementById("menuList").innerHTML = "";
+
+  // kosongkan WA
+  document.getElementById("oldWA").value = "";
+  document.getElementById("newWA").value = "";
+}
+
+function getMenus() {
+  return JSON.parse(localStorage.getItem("menus")) || {
+    pusat: [],
+    cabang1: [],
+    cabang2: [],
+    cabang3: [],
+    cabang4: [],
+    cabang5: []
+  };
+}
+function saveMenus(data) {
+  localStorage.setItem("menus", JSON.stringify(data));
+}
+
+// LOAD LIST
+function loadList() {
+  const branch = document.getElementById("branch").value;
+  const list = document.getElementById("menuList");
+
+  list.innerHTML = "Loading...";
+
+  db.ref("menus/beringin/" + branch).on("value", snapshot => {
+    list.innerHTML = "";
+
+    if (!snapshot.exists()) {
+      list.innerHTML = "<p>Tidak ada menu</p>";
+      return;
+    }
+let arr = [];
+
+  snapshot.forEach(child => {
+    arr.push({
+      key: child.key,
+      ...child.val()
+    });
+  });
+
+  arr.sort((a, b) => a.order - b.order);
+
+  arr.forEach((item, index) => {
+  const src = item.url.replace("/upload/", "/upload/w_400,q_auto,f_auto/");
+  const key = item.key;
+
+  const div = document.createElement("div");
+  div.className = "item";
+
+  div.innerHTML = `
+    <div class="number-badge">${index + 1}</div>
+    <img src="${src}" loading="lazy">
+    <button onclick="deleteItem('${key}')">Hapus</button>
+  `;
+
+  div.setAttribute("data-key", key);
+
+  list.appendChild(div);
+});
+
+});
+}
+function enableDrag() {
+  const list = document.getElementById("menuList");
+
+  new Sortable(list, {
+    animation: 150,
+    onEnd: function () {
+  console.log("Urutan berubah, klik simpan");
+}
+  });
+}
+function saveOrder() {
+  const branch = document.getElementById("branch").value;
+  const list = document.getElementById("menuList");
+
+  let items = list.querySelectorAll(".item");
+
+  items.forEach((item, index) => {
+    const key = item.getAttribute("data-key");
+
+    db.ref("menus/beringin/" + branch + "/" + key).update({
+      order: index
+    });
+  });
+alert("Urutan berhasil disimpan!");
+}
+enableDrag();
+// UPLOAD BARU
+function upload() {
+  const files = document.getElementById("imageInput").files;
+  const branch = document.getElementById("branch").value;
+
+  if (!files.length) {
+    alert("Pilih gambar!");
+    return;
+  }
+
+  const cloudName = "dyvuyka2z";
+  const uploadPreset = "menuberingin";
+
+  for (let i = 0; i < files.length; i++) {
+    const file = files[i];
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("upload_preset", uploadPreset);
+
+    fetch(`https://api.cloudinary.com/v1_1/${cloudName}/image/upload`, {
+      method: "POST",
+      body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+
+      const imageUrl = data.secure_url;
+
+      // simpan ke Firebase
+      db.ref("menus/beringin/" + branch).push({
+  url: imageUrl,
+  order: Date.now()
+});
+
+      loadList();
+    })
+    .catch(err => {
+      console.error(err);
+      alert("Upload gagal!");
+    });
+  }
+
+  alert("Upload berhasil!");
+
+
+// reset file input
+document.getElementById("imageInput").value = "";
+}
+
+// HAPUS PER ITEM
+function deleteItem(key) {
+  const branch = document.getElementById("branch").value;
+
+  const confirmDelete = confirm("Yakin mau hapus menu ini?");
+
+  if (confirmDelete) {
+    db.ref("menus/beringin/" + branch + "/" + key).remove();
+    alert("Menu berhasil dihapus");
+  }
+}
+
+// GANTI GAMBAR
+function replaceItem(index) {
+  const input = document.createElement("input");
+  input.type = "file";
+
+  input.onchange = function(e) {
+    const file = e.target.files[0];
+    const reader = new FileReader();
+
+    reader.onload = function(ev) {
+      let menus = getMenus();
+      const branch = document.getElementById("branch").value;
+
+      menus[branch][index] = ev.target.result;
+
+      saveMenus(menus);
+      loadList();
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  input.click();
+}
+
+
+// LOAD AWAL
+window.onload = function () {
+
+  loadOutlets();
+  enableDrag();
+
+};
+
+function toggleWAForm() {
+
+  const box = document.getElementById("waFormBox");
+
+  if (box.style.display === "none") {
+    box.style.display = "block";
+  } else {
+    box.style.display = "none";
+  }
+}
+
+function logout() {
+
+  auth.signOut()
+    .then(() => {
+
+      alert("Berhasil logout");
+
+      window.location.href = "login.html";
+
+    })
+    .catch((error) => {
+
+      console.error("Logout Error:", error);
+
+      alert("Gagal logout");
+
+    });
+}
+</script>
+<footer class="watermark">
+  © 2026 Admin Menu System — Developed by <b>Fachri Winanda</b>
+</footer>
+</body>
+</html>
